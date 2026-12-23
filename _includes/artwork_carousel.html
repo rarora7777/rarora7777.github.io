@@ -1,40 +1,43 @@
 {% assign section = include.section %}
 {% assign carousel_id = section.slug %}
+{% assign heading_tag = include.heading_tag | default: "h2" %}
+{% assign items = section.items %}
+{% if include.limit %}
+  {% assign items = items | slice: 0, include.limit %}
+{% endif %}
 {% if include.instance_suffix %}
   {% capture carousel_id %}{{ section.slug }}-{{ include.instance_suffix }}{% endcapture %}
 {% endif %}
-<section class="art-carousel {% if include.compact %}art-carousel-compact{% endif %}{% if include.bare %} art-carousel-bare{% endif %}" id="{{ carousel_id }}">
-  {% unless include.hide_header %}
+<section class="art-carousel art-carousel-gallery" id="{{ carousel_id }}" aria-labelledby="{{ carousel_id }}-title">
   <div class="art-carousel-header">
     <div class="art-carousel-copy">
-      <p class="art-carousel-number">{{ section.number }}</p>
-      <h3>{{ section.title.[page.lang] }}</h3>
+      <{{ heading_tag }} id="{{ carousel_id }}-title">{{ section.title.[page.lang] }}</{{ heading_tag }}>
       <p class="art-carousel-description">{{ section.description.[page.lang] }}</p>
     </div>
   </div>
-  {% endunless %}
+
+  <div class="art-carousel-controls" role="group" aria-label="{{ section.title.[page.lang] }} carousel controls">
+    <span class="art-carousel-count">{{ items.size }} works</span>
+    <button class="art-carousel-button" type="button" data-carousel-prev aria-label="Previous items" aria-controls="{{ carousel_id }}-track">
+      <span aria-hidden="true">←</span>
+    </button>
+    <button class="art-carousel-button" type="button" data-carousel-next aria-label="Next items" aria-controls="{{ carousel_id }}-track">
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
 
   <div class="art-carousel-viewport">
-    <div class="art-carousel-controls art-carousel-controls-overlay" aria-label="{{ section.title.[page.lang] }} carousel controls">
-      <button class="art-carousel-button" type="button" data-carousel-prev aria-label="Previous items">
-        <span aria-hidden="true">←</span>
-      </button>
-      <button class="art-carousel-button" type="button" data-carousel-next aria-label="Next items">
-        <span aria-hidden="true">→</span>
-      </button>
-    </div>
-
-    <div class="art-carousel-track" data-carousel-track>
-    {% for piece in section.items limit: include.limit %}
+    <div class="art-carousel-track" id="{{ carousel_id }}-track" data-carousel-track>
+    {% for piece in items %}
     <article class="art-carousel-card">
       {% assign media_src = piece.src | prepend: site.baseurl %}
       {% if piece.type == "video" %}
-      <video class="art-carousel-media" muted loop playsinline controls preload="metadata">
+      <video class="art-carousel-media" muted loop playsinline controls preload="metadata" aria-label="{{ piece.alt | escape }}">
         <source src="{{ media_src }}">
       </video>
       {% else %}
-      <button class="art-carousel-preview-trigger" type="button" data-art-preview-trigger data-art-preview-src="{{ media_src }}" data-art-preview-alt="{{ piece.alt }}">
-        <img class="art-carousel-media" src="{{ media_src }}" alt="{{ piece.alt }}" loading="lazy">
+      <button class="art-carousel-preview-trigger" type="button" data-art-preview-trigger data-art-preview-src="{{ media_src }}" data-art-preview-alt="{{ piece.alt | escape }}" aria-label="Enlarge {{ piece.alt | escape }}">
+        <img class="art-carousel-media" src="{{ media_src }}" alt="{{ piece.alt | escape }}" loading="lazy">
       </button>
       {% endif %}
     </article>

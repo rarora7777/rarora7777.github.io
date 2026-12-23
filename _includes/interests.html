@@ -14,10 +14,8 @@
 </div>
 
 {% assign featured_artwork = site.data.artwork.featured %}
-<h4 class="artwork-home-heading">{{ featured_artwork.title.[page.lang] }}</h4>
-<p class="artwork-home-description">{{ featured_artwork.description.[page.lang] }}</p>
 <div class="artwork-block">
-    {% include artwork_carousel.html section=featured_artwork limit=12 instance_suffix="home" compact=true hide_header=true bare=true %}
+    {% include artwork_carousel.html section=featured_artwork limit=12 instance_suffix="home" heading_tag="h3" %}
     <p class="artwork-home-actions">
       <a class="btn btn-primary" href="{{ site.baseurl }}{{ site.data.interests.artwork.gallery_href }}">{{ site.data.interests.artwork.gallery_label.[page.lang] }}</a>
     </p>
